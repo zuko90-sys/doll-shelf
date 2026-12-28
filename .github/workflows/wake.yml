@@ -1,0 +1,21 @@
+# Бесплатный проект Supabase засыпает после недели без запросов.
+# Четыре раза в день читаем базу так же, как это делает гость сайта.
+# Ключ публичный, он же лежит в index.html.
+name: Keep the database awake
+on:
+  schedule:
+    - cron: '17 1,7,13,19 * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      API: https://zfysnsuzxepnddvlphle.supabase.co/rest/v1
+      KEY: sb_publishable_E7Ww1QAx9lpRIgsAQemRTA_r0TJ8N3Z
+    steps:
+      - run: |
+          for q in 'dolls?select=id&limit=1' 'site?select=id'; do
+            curl -sS --fail --retry 4 --retry-all-errors --max-time 30 -H "apikey: $KEY" "$API/$q" | grep -q '^\[' || exit 1; echo "ok $q"
+          done
