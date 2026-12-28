@@ -160,7 +160,8 @@ legend{font-weight:700;font-size:15px;padding:0;margin-bottom:6px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:8px 20px;display:flex;gap:14px;align-items:center;z-index:20;width:max-content;max-width:calc(100vw - 24px)}
 #toast button{border:0;background:var(--lime);color:var(--ink);border-radius:999px;min-height:40px;padding:4px 16px;font-weight:700}
 .guest .own{display:none!important}
-@media(max-width:640px){nav .wrap{gap:2px;justify-content:space-between}.tab{font:700 14px Onest,sans-serif;padding:8px 9px}.tab span{display:none}.pic{height:230px}.things .pic{height:170px}.shelf .tag{margin:0 4px;padding:10px}.name{font-size:15px}
+.slim{width:min(440px,calc(100vw - 20px))}.err{margin:0;color:#b3122c;font-weight:700}
+@media(max-width:640px){header .wrap{gap:8px}header .btn{padding-inline:12px}nav .wrap{gap:2px;justify-content:space-between}.tab{font:700 14px Onest,sans-serif;padding:8px 9px}.tab span{display:none}.pic{height:230px}.things .pic{height:170px}.shelf .tag{margin:0 4px;padding:10px}.name{font-size:15px}
  .view{grid-template-columns:minmax(0,1fr)}.big{min-height:0}.big .pic{height:260px}form{grid-template-columns:minmax(0,1fr);padding:18px}.sumrow{grid-template-columns:1fr 1fr}
  #look{inset:auto 0 0;width:auto;max-height:46dvh;border-radius:22px 22px 0 0;border-width:4px 0 0}body.looking{padding-bottom:46dvh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -171,18 +172,21 @@ legend{font-weight:700;font-size:15px;padding:0;margin-bottom:6px}
  <svg viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M50 0C54 34 66 46 100 50 66 54 54 66 50 100 46 66 34 54 0 50 34 46 46 34 50 0Z"/></svg>
  <div class="wrap">
   <h1>Doll Shelf</h1>
-  <button class="btn small" id="guest" aria-pressed="false">View as guest</button>
+  <button class="btn small" id="sign" hidden>Sign in</button>
+  <button class="btn small" id="guest" aria-pressed="false" hidden>View as guest</button>
+  <button class="btn small own" id="me">Account</button>
   <button class="btn main own" id="add">Add</button>
  </div>
 </header>
 <nav aria-label="Shelves"><div class="wrap" id="tabs"></div></nav>
 <main class="wrap">
- <div class="note" id="demo"><p>The dolls here are made-up samples. This is a draft: anything you add stays in this browser only.</p><button class="link own" id="clear">Remove samples</button></div>
+ <div class="note" id="demo" hidden><p>The dolls here are made-up samples. They disappear once the first real one is added.</p></div>
+ <div class="note" id="down" hidden><p>The shelves did not load. Check your connection and try again.</p><button class="btn small" id="again">Try again</button></div>
  <div class="note" id="gnote" hidden><p>This is what a guest sees: nothing can be changed, and your max price is hidden.</p></div>
  <section id="list">
   <div class="head"><div><h2 id="lt"></h2><p id="lp"></p></div>
    <div class="tools"><button class="btn small own" data-look>Customize shelf</button><input id="q" type="search" placeholder="Name or collection" aria-label="Search"><select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="name">By name</option><option value="year">By year</option><option value="line">By collection</option></select></div></div>
-  <div id="cards"></div>
+  <div id="cards"><p>Loading…</p></div>
  </section>
  <section id="try" hidden>
   <div class="head"><div><h2>Try-on</h2><p>Drag the dolls into any order. Put one from your wishlist next to them and see if she fits in.</p></div>
@@ -236,10 +240,27 @@ legend{font-weight:700;font-size:15px;padding:0;margin-bottom:6px}
     <button type="button" class="link" id="nocut">Keep the background</button></div>
    <div class="box"><h3>More photos, if you need them</h3><small>Box, details, what sets this variation apart</small><div class="extras" id="p-more"></div><p style="margin:10px 0 0"><span class="up"><span class="btn small">Add photos</span><input type="file" accept="image/*" multiple id="u-more" aria-label="Add more photos"></span></p></div>
   </div>
-  <div class="all acts"><button class="btn main" type="submit">Save</button><button class="btn" type="button" data-close>Cancel</button></div>
+  <p class="all err" id="fsave" role="alert" hidden></p>
+  <div class="all acts"><button class="btn main" type="submit" id="fgo">Save</button><button class="btn" type="button" data-close>Cancel</button></div>
  </form>
 </dialog>
+<dialog id="login" class="slim" aria-label="Sign in">
+ <button class="x" type="button" data-close aria-label="Close">×</button>
+ <form id="lform"><h2 class="all">Sign in</h2><p class="all">Only the owner needs this. Guests can look around without signing in.</p>
+  <label class="f all">Email<input id="l-mail" type="email" autocomplete="username" required></label>
+  <label class="f all">Password<input id="l-pass" type="password" autocomplete="current-password" required></label>
+  <p class="all err" id="lerr" role="alert" hidden></p>
+  <div class="all acts"><button class="btn main" type="submit" id="lgo">Sign in</button></div></form>
+</dialog>
+<dialog id="acct" class="slim" aria-label="Account">
+ <button class="x" type="button" data-close aria-label="Close">×</button>
+ <form id="pform"><h2 class="all">Account</h2><p class="all">Signed in as <b id="who"></b></p>
+  <label class="f all">New password<small>At least 10 characters</small><input id="p-new" type="password" autocomplete="new-password" minlength="10" required></label>
+  <p class="all err" id="perr" role="alert" hidden></p>
+  <div class="all acts"><button class="btn main" type="submit" id="pgo">Change password</button><button class="btn" type="button" id="out">Sign out</button></div></form>
+</dialog>
 <div id="toast" role="status" hidden><span></span><button hidden>Undo</button></div>
+<script src="vendor/supabase-2.121.0.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -290,24 +311,41 @@ const D=[
  {shelf:'have',name:'June',line:'Garden Tea',year:'2004',vari:'',note:'',links:[],art:{skin:'#ffd5bd',hair:'#b5651d',style:'pony',fringe:1,eye:'#3a9d5d',lid:'#ffb3a0',lip:'#e8506a',top:'#ffe07a',low:'#ff8fb8',acc:'#d3122f',kind:'dress',shoe:'#d3122f',pat:'',hat:'bow'}}
 ].map((d,i)=>({...d,id:'demo'+i,demo:1,at:100-i,size:1,more:[]}));
 
-/* ---------- память браузера ---------- */
-let items=[],row=[],db=null;
+/* ---------- база ---------- */
+/* Ключ публичный: он открывает только то, что разрешено гостю в supabase/schema.sql. */
+const URL_='https://zfysnsuzxepnddvlphle.supabase.co',KEY='sb_publishable_E7Ww1QAx9lpRIgsAQemRTA_r0TJ8N3Z',PIX=URL_+'/storage/v1/object/public/photos/';
+const api=window.supabase?.createClient(URL_,KEY,{auth:{detectSessionInUrl:false}});
+let items=[],row=[],admin=false,down=false;
 const L0={per:{},gap:4,size:1,names:false,fin:'aqua',wall:'#e0007a',pat:'dots',back:''};let L={...L0};
-const req=r=>new Promise((y,n)=>{r.onsuccess=()=>y(r.result);r.onerror=()=>n(r.error)});
-const put=(s,v)=>{if(!db)return;try{const t=db.transaction(s,'readwrite');t.objectStore(s).put(v);t.onabort=t.onerror=()=>toast('Not saved: this browser is out of space')}catch{toast('Not saved in this browser')}};
-const kill=id=>{if(db)try{db.transaction('items','readwrite').objectStore('items').delete(id)}catch{}};
-const saveRow=()=>{if(!guest)put('meta',{id:'row',row})};
+const ok=async q=>{const{data,error}=await q;if(error)throw error;return data};
+/* запись по очереди, чтобы старая правка не легла поверх новой */
+let line=Promise.resolve();
+const send=f=>{const p=line.then(()=>ok(f()));line=p.catch(()=>{});return p};
+const lost=()=>toast('Not saved. Check your connection and try again.');
+const store=i=>{const d=structuredClone(i);return send(()=>api.rpc('save_doll',{d}))};
+const put=i=>{if(!i.demo)store(i).catch(lost)};
+const kill=id=>send(()=>api.from('dolls').delete().eq('id',id)).catch(lost);
+const meta=(id,data)=>{data=structuredClone(data);send(()=>api.from('site').upsert({id,data})).catch(lost)};
+const saveRow=()=>{if(!guest&&!items.some(i=>i.demo))meta('row',row)};
+/* новое фото уходит в хранилище, в записи остаётся ссылка */
+const upload=async u=>{
+ if(!u?.startsWith('data:'))return u;const b=await(await fetch(u)).blob(),n=crypto.randomUUID()+(b.type==='image/png'?'.png':'.jpg');
+ await ok(api.storage.from('photos').upload(n,b,{contentType:b.type,cacheControl:'31536000'}));return PIX+n;
+};
+const pics=i=>[i.photo,i.cut,...(i.more||[])];
+const wipe=l=>{const n=l.filter(u=>u?.startsWith(PIX)).map(u=>u.slice(PIX.length));if(n.length)api.storage.from('photos').remove(n)};
 async function load(){
- try{const o=indexedDB.open('kukly',1);o.onupgradeneeded=()=>{o.result.createObjectStore('items',{keyPath:'id'});o.result.createObjectStore('meta',{keyPath:'id'})};db=await req(o);
-  const m=await req(db.transaction('meta').objectStore('meta').get('row'));
-  const l=await req(db.transaction('meta').objectStore('meta').get('look'));if(l)L={...L0,...l.look};
-  if(m){items=(await req(db.transaction('items').objectStore('items').getAll())).map(i=>{const d=i.demo&&D.find(x=>x.id===i.id);return d?{...d,shelf:i.shelf,size:i.size}:i});row=m.row;return}}catch{db=null}
- items=D;row=['demo8','demo9','demo0','demo10','demo11'];D.forEach(d=>put('items',d));put('meta',{id:'row',row});
+ const{data:{session}}=await api.auth.getSession();$('who').textContent=session?.user.email||'';
+ admin=!!session&&await ok(api.rpc('am_admin'))===true;
+ const[d,s,p]=await Promise.all([ok(api.from('dolls').select('data')),ok(api.from('site').select('id,data')),admin?ok(api.from('dolls_private').select('id,max')):[]]);
+ const max=Object.fromEntries(p.map(x=>[x.id,x.max])),m=Object.fromEntries(s.map(x=>[x.id,x.data]));
+ L={...L0,...m.look};items=d.map(x=>({...x.data,max:max[x.data.id]||''}));row=m.row||[];
+ if(!items.length){items=D.map(i=>({...i}));row=['demo8','demo9','demo0','demo10','demo11']}
 }
 
 /* ---------- вид ---------- */
 const V={wishlist:['wish','Wishlist','Dolls I am looking for.'],things:['thing','Accessories','Clothes and extras. I only want the item, so the doll it came with is listed on the card.'],collection:['have','Collection','Dolls I already have.'],fitting:['','Try-on','']};
-let view='wishlist',guest=false,sel=null,openId=null;
+let view='wishlist',guest=true,sel=null,openId=null;
 const by=id=>items.find(i=>i.id===id), of=s=>items.filter(i=>i.shelf===s), can=i=>!!i;
 const pic=i=>i.cut?`<img class="cut" src="${esc(i.cut)}" alt="" draggable="false">`:i.photo?`<img class="frame" src="${esc(i.photo)}" alt="" draggable="false">`:i.art?doll(i.art):i.thing?things[i.thing]:'';
 const picOr=i=>pic(i)||'<div class="nopic">No photo yet</div>';
@@ -333,8 +371,8 @@ function fit(){
 function panel(){const i=by(sel);$('panel').innerHTML=i?`<strong>${esc(i.name)}</strong><button class="btn small" data-mv="-1">Move left</button><button class="btn small" data-mv="1">Move right</button><label>Height <input type="range" id="size" min=".6" max="1.15" step=".01" value="${+i.size||1}"></label><button class="btn small" data-off>Take off the shelf</button>`:'<p>Tap a doll to move it with buttons or adjust its height.</p>'}
 function trays(){$('trays').innerHTML=[['have','From the collection','Tap to put a doll on the shelf or take it off.'],['wish','From the wishlist','These get a "want" tag on the shelf.'],['thing','Accessories','Stand them next to a doll to see if they match.']].map(([s,t,p])=>`<div class="tray"><h3>${t}</h3><p>${p}</p><div class="minis">${of(s).sort(cmp.name).map(i=>`<button class="mini" data-t="${esc(i.id)}" aria-pressed="${row.includes(i.id)}">${pic(i)}${esc(i.name)}</button>`).join('')||'Nothing here yet.'}</div></div>`).join('')}
 function draw(){
- document.body.classList.toggle('guest',guest);$('gnote').hidden=!guest;$('demo').hidden=guest||!items.some(i=>i.demo);
- tabs();theme();const f=view==='fitting';$('try').hidden=!f;$('list').hidden=f;f?fit():cards();
+ document.body.classList.toggle('guest',guest);$('gnote').hidden=!admin||!guest;$('demo').hidden=!items.some(i=>i.demo);$('guest').hidden=!admin;$('sign').hidden=admin;$('down').hidden=!down;
+ tabs();theme();const f=view==='fitting';$('try').hidden=down||!f;$('list').hidden=down||f;f?fit():cards();
 }
 function go(v){view=V[v]?v:'wishlist';sel=null;draw()}
 let tt;function toast(m,undo){const t=$('toast'),b=t.querySelector('button');t.querySelector('span').textContent=m;b.hidden=!undo;b.onclick=()=>{undo();t.hidden=true};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?8000:4000)}
@@ -346,16 +384,16 @@ function show(id){
  c.innerHTML=`<button class="x" data-close aria-label="Close">×</button><div class="view"><div class="big"><div class="pic" id="bigpic">${picOr(i)}</div><div class="plank"></div>${i.photo&&(i.cut||i.more?.length)?`<div class="thumbs">${[i.cut,i.photo,...(i.more||[])].filter(Boolean).map((p,n)=>`<button data-ph="${n}" aria-label="Photo ${n+1}"><img src="${esc(p)}" alt=""></button>`).join('')}</div>`:''}</div>
  <div class="info"><h2>${esc(i.name)}</h2><p>${sub(i)}</p>${i.from?`<p>Came with: ${esc(i.from)}</p>`:''}${i.vari?`<span class="chip">${esc(i.vari)}</span>`:''}${wish&&i.sale==='now'?'<span class="chip now">In stores</span>':''}${i.note?`<p>${esc(i.note)}</p>`:''}
  ${wish&&i.sale==='old'&&(i.ask||i.max)?`<div class="sums">${i.ask?`<div>Asking<b>${money(i.ask,i.cur)}</b></div>`:''}${i.max?`<div class="own">My max<b>${money(i.max,i.cur)}</b></div>`:''}</div>`:''}${links?`<div>${links}</div>`:''}
- <div class="acts">${ebay(i)?`<a class="btn lime" href="${esc(ebay(i))}" target="_blank" rel="noopener noreferrer">Search eBay</a>`:''}<button class="btn lime" data-fit>${wish?'Try with my collection':'Put on the shelf'}</button>${wish?'<button class="btn main own" data-got>Got it</button>':''}<button class="btn own" data-edit>Edit</button><button class="link own" data-del>Delete</button></div></div></div>`;
+ <div class="acts">${ebay(i)?`<a class="btn lime" href="${esc(ebay(i))}" target="_blank" rel="noopener noreferrer">Search eBay</a>`:''}<button class="btn lime" data-fit>${wish?'Try with my collection':'Put on the shelf'}</button>${i.demo?'':`${wish?'<button class="btn main own" data-got>Got it</button>':''}<button class="btn own" data-edit>Edit</button><button class="link own" data-del>Delete</button>`}</div></div></div>`;
  if(!c.open)c.showModal();
 }
 $('card').addEventListener('click',e=>{
  const b=e.target.closest('button'),i=by(openId),c=$('card');if(!b||!i)return;
  if('ph' in b.dataset){const l=[i.cut,i.photo,...(i.more||[])].filter(Boolean),p=l[b.dataset.ph];$('bigpic').innerHTML=`<img class="${p===i.cut?'cut':'frame'}" src="${esc(p)}" alt="">`}
  if('fit' in b.dataset){c.close();if(!row.includes(i.id)){row.splice(Math.ceil(row.length/2),0,i.id);saveRow()}location.hash='fitting';go('fitting');sel=i.id;fit()}
- if('got' in b.dataset){const was=i.shelf;i.shelf='have';put('items',i);c.close();draw();toast(`${i.name} is now in your collection`,()=>{i.shelf=was;put('items',i);draw()})}
+ if('got' in b.dataset){const was=i.shelf;i.shelf='have';put(i);c.close();draw();toast(`${i.name} is now in your collection`,()=>{i.shelf=was;put(i);draw()})}
  if('edit' in b.dataset){c.close();form(i)}
- if('del' in b.dataset){const r=[...row];items=items.filter(x=>x!==i);row=row.filter(x=>x!==i.id);kill(i.id);saveRow();c.close();draw();toast(`Deleted: ${i.name}`,()=>{items.push(i);row=r;put('items',i);saveRow();draw()})}
+ if('del' in b.dataset){const r=[...row];items=items.filter(x=>x!==i);row=row.filter(x=>x!==i.id);kill(i.id);saveRow();c.close();draw();toast(`Deleted: ${i.name}`,()=>{items.push(i);row=r;put(i);saveRow();draw()});setTimeout(()=>{if(!by(i.id))wipe(pics(i))},9000)}
 });
 
 /* ---------- фото ---------- */
@@ -391,7 +429,7 @@ function photos(msg){
  $('p-more').innerHTML=F.more.map((p,n)=>`<button type="button" data-rm="${n}" aria-label="Remove photo ${n+1}"><img src="${esc(p)}" alt=""></button>`).join('');
 }
 function form(i,draft){
- F={...(i||{}),more:[...(i?.more||[])]};src=null;$('ferr').hidden=true;$('tol').value=46;
+ F={...(i||{}),more:[...(i?.more||[])]};src=null;$('ferr').hidden=$('fsave').hidden=true;$('tol').value=46;
  const d=draft||i||{};T.forEach(k=>$('f-'+k).value=d[k]??(k==='cur'?'$':''));$('f-links').value=Array.isArray(d.links)?d.links.join('\n'):d.links||'';
  radio('shelf',d.shelf||V[view][0]||'wish');radio('sale',d.sale||'old');
  $('ft').textContent=i?'Edit entry':'New entry';shape();photos();$('edit').showModal();$('edit').scrollTop=0;
@@ -405,15 +443,20 @@ $('u-cut').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
 $('nocut').onclick=()=>{F.cut=null;photos('The try-on shelf will show the framed photo')};
 $('u-more').onchange=async e=>{const l=[...e.target.files];e.target.value='';for(const f of l)try{F.more.push(jpg(await read(f)))}catch{toast(bad)}photos()};
 $('p-more').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){F.more.splice(+b.dataset.rm,1);photos()}};
-$('form').onsubmit=e=>{
- e.preventDefault();if(!$('f-name').value.trim()){$('ferr').hidden=false;$('f-name').focus();return}
+$('form').onsubmit=async e=>{
+ e.preventDefault();if($('fgo').disabled)return;if(!$('f-name').value.trim()){$('ferr').hidden=false;$('f-name').focus();return}
  const o={...F,size:F.size||1};T.forEach(k=>o[k]=$('f-'+k).value.trim());o.shelf=rv('shelf');o.sale=rv('sale');if(o.shelf!=='thing')o.from='';
  o.links=$('f-links').value.split(/\s+/).filter(Boolean).map(u=>/^https?:\/\//i.test(u)?u:'https://'+u);delete o.demo;
- if(o.id)items=items.map(x=>x.id===o.id?o:x);else{o.id='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);o.at=Date.now();items.push(o)}
- put('items',o);$('edit').close();
+ const f=F,was=by(o.id);if(!o.id){o.id='k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);o.at=Date.now()}
+ $('fgo').disabled=true;$('fgo').textContent='Saving…';$('fsave').hidden=true;
+ try{[o.photo,o.cut,...o.more]=await Promise.all(pics(o).map(upload));await store(o)}
+ catch{$('fsave').textContent='Not saved. Check your connection and try again.';$('fsave').hidden=false;return}
+ finally{$('fgo').disabled=false;$('fgo').textContent='Save'}
+ if(was)wipe(pics(was).filter(u=>!pics(o).includes(u)));
+ items=items.filter(x=>!x.demo&&x.id!==o.id).concat(o);row=row.filter(by);if(F===f)$('edit').close();
  if(view!=='fitting'){view=Object.keys(V).find(k=>V[k][0]===o.shelf);location.hash=view;$('q').value=''}draw();toast(`Saved: ${o.name}`);
 };
-for(const d of[$('card'),$('edit')])d.addEventListener('click',e=>{if(e.target.closest('[data-close]'))d.close()});
+for(const d of[$('card'),$('edit'),$('login'),$('acct')])d.addEventListener('click',e=>{if(e.target.closest('[data-close]'))d.close()});
 
 /* ---------- примерка: перестановка ---------- */
 const stage=$('stage');let g=null,skip=false;
@@ -433,7 +476,7 @@ $('panel').addEventListener('click',e=>{
  if('off' in b.dataset){row.splice(n,1);sel=null;saveRow();fit()}
 });
 $('panel').addEventListener('input',e=>{if(e.target.id!=='size')return;const i=by(sel);i.size=+e.target.value;[...stage.children].find(o=>o.dataset.id===sel).style.setProperty('--s',i.size)});
-$('panel').addEventListener('change',e=>{if(e.target.id==='size'&&!guest)put('items',by(sel))});
+$('panel').addEventListener('change',e=>{if(e.target.id==='size'&&!guest)put(by(sel))});
 $('trays').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;const id=b.dataset.t;row.includes(id)?row=row.filter(x=>x!==id):row.push(id);saveRow();fit();[...document.querySelectorAll('[data-t]')].find(o=>o.dataset.t===id)?.focus({preventScroll:true})});
 $('order').addEventListener('click',e=>{const k=e.target.dataset.by;if(k){row.sort((a,b)=>cmp[k](by(a),by(b)));saveRow();fit()}});
 
@@ -464,7 +507,7 @@ function lay(){
  stage.style.setProperty('--dh',h+'px');stage.style.setProperty('--row',Math.round(h*1.17+34)+'px');stage.style.gridTemplateColumns=row.length?`repeat(${Math.min(n,row.length)},${u}px)`:'auto';
 }
 const ro=new ResizeObserver(lay);ro.observe(stage);
-const keep=()=>put('meta',{id:'look',look:L}),redo=()=>{keep();view==='fitting'?fit():cards()};
+const keep=()=>meta('look',L),redo=()=>{keep();view==='fitting'?fit():cards()};
 $('look').addEventListener('input',e=>{
  const t=e.target;if(t.id==='l-per'){L.per={...L.per,[view]:+t.value};$('o-per').textContent=+t.value||'Auto'}else if(t.id==='l-gap'){L.gap=+t.value;$('o-gap').textContent=L.gap<0?'Overlap':L.gap}else if(t.id==='l-size'){L.size=+t.value;$('o-size').textContent=Math.round(L.size*100)+'%'}else return;
  view==='fitting'?lay():cards();
@@ -473,8 +516,8 @@ $('look').addEventListener('change',e=>{
  const t=e.target;if(t.type==='file')return;if(t.id==='l-names')L.names=t.checked;else if(t.type==='radio')L[t.name]=t.value;else if(t.dataset.c)L[t.dataset.c]=t.value;
  if(t.type==='radio'||t.dataset.c){theme();(t.dataset.c?$('look').querySelector(`[data-c="${t.dataset.c}"]`):$('look').querySelector(`[name=${t.name}]:checked`))?.focus()}redo();
 });
-$('u-back').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{L.back=jpg(await read(f));theme();keep()}catch{toast(bad)}};
-$('noback').onclick=()=>{L.back='';theme();keep()};
+$('u-back').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let m;try{m=jpg(await read(f))}catch{return toast(bad)}try{const o=L.back;L.back=await upload(m);theme();keep();wipe([o])}catch{lost()}};
+$('noback').onclick=()=>{wipe([L.back]);L.back='';theme();keep()};
 $('l-reset').onclick=()=>{const o=L;L={...L0};theme();redo();toast('Look reset',()=>{L=o;theme();redo()})};
 const looking=on=>{$('look').hidden=!on;document.body.classList.toggle('looking',on)};
 document.addEventListener('click',e=>{if(e.target.closest('[data-look]'))looking($('look').hidden)});$('lx').onclick=()=>looking(false);
@@ -484,13 +527,31 @@ $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==view)go(h)});
 $('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(b?.dataset.open)show(b.dataset.open);else if(b)form()});
 $('q').oninput=cards;$('sort').onchange=cards;$('add').onclick=()=>form();
-$('guest').onclick=()=>{guest=!guest;looking(false);$('guest').setAttribute('aria-pressed',guest);$('guest').textContent=guest?'Back to editing':'View as guest';draw()};
-$('clear').onclick=()=>{const o=items.filter(i=>i.demo),r=[...row];o.forEach(i=>kill(i.id));items=items.filter(i=>!i.demo);row=row.filter(by);saveRow();draw();toast('Samples removed',()=>{items.push(...o);row=r;o.forEach(i=>put('items',i));saveRow();draw()})};
+const eye=on=>{guest=on;looking(false);$('guest').setAttribute('aria-pressed',on);$('guest').textContent=on?'Back to editing':'View as guest'};
+$('guest').onclick=()=>{eye(!guest);draw()};
 
-/* недописанная форма переживает обновление страницы */
-window.claude?.hot?.snapshot(()=>({view,guest,form:$('edit').open?{id:F.id||null,d:{...Object.fromEntries(T.map(k=>[k,$('f-'+k).value])),links:$('f-links').value,shelf:rv('shelf'),sale:rv('sale')}}:null}));
-const start=async s=>{await load();s=s||{};guest=!!s.guest;if(guest)$('guest').textContent='Back to editing';go(s.view||location.hash.slice(1));if(s.form)form(by(s.form.id),s.form.d)};
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+/* ---------- вход ---------- */
+const say=(id,t)=>{$(id).textContent=t;$(id).hidden=!t}, net='No connection. Try again.';
+const start=async()=>{try{await load();down=false}catch{down=true;admin=false}eye(!admin);go(location.hash.slice(1)||view)};
+$('again').onclick=start;
+$('sign').onclick=()=>{$('lform').reset();say('lerr','');$('login').showModal()};
+$('lform').onsubmit=async e=>{
+ e.preventDefault();$('lgo').disabled=true;say('lerr','');
+ try{
+  const{error}=await api.auth.signInWithPassword({email:$('l-mail').value.trim(),password:$('l-pass').value});
+  if(error)return say('lerr',error.code==='invalid_credentials'?'Wrong email or password.':error.status?error.message:net);
+  await start();if(admin){$('login').close();toast('You are signed in')}else{await api.auth.signOut({scope:'local'});say('lerr',down?net:'This account cannot edit the shelves.')}
+ }catch{say('lerr',net)}finally{$('lgo').disabled=false;$('l-pass').value=''}
+};
+$('me').onclick=()=>{$('pform').reset();say('perr','');$('acct').showModal()};
+$('pform').onsubmit=async e=>{
+ e.preventDefault();$('pgo').disabled=true;say('perr','');
+ try{const{error}=await api.auth.updateUser({password:$('p-new').value});if(error)return say('perr',error.status?error.message:net);$('acct').close();toast('Password changed')}
+ catch{say('perr',net)}finally{$('pgo').disabled=false;$('pform').reset()}
+};
+$('out').onclick=async()=>{await api.auth.signOut({scope:'local'});$('acct').close()};
+api?.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_OUT'&&admin)setTimeout(async()=>{await start();toast('You are signed out')})});
+start();
 }
 </script>
 </body>
